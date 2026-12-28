@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"os"
 	"sync"
+ "sync/atomic"
 	"unicode/utf16"
 	"unsafe"
 )
@@ -52,6 +53,7 @@ func report(e *C.JNIEnv, err error) C.jstring {
 
 var videoMu sync.Mutex
 var pendingVideo string
+var speedMultiplier atomic.Int32
 
 func appHook(class, name, sig string, args []any) (any, bool) {
 	if name != "LaunchVideo" {
@@ -93,8 +95,21 @@ func Java_heroes_revival_Main_start(e *C.JNIEnv, _ C.jclass, root, libs, net, lo
 	return report(e, err)
 }
 
-//export Java_heroes_revival_Main_frame
-func Java_heroes_revival_Main_frame(e *C.JNIEnv, _ C.jclass) C.jstring { return report(e, Frame()) }
+func Java_heroes_revival_Main_frame(e *C.JNIEnv, _ C.jclass) C.jstring {
+	speed := speedMultiplier.Load()
+	if speed < 1 {
+		speed = 1
+	}
+	if speed > 2 {
+		speed = 2
+	}
+	for i := int32(0); i < speed; i++ {
+		if err := Frame(); err != nil {
+			return report(e, err)
+		}
+	}
+	return 0
+}
 
 //export Java_heroes_revival_Main_touch
 func Java_heroes_revival_Main_touch(e *C.JNIEnv, _ C.jclass, id, action, x, y C.jint) {
@@ -133,4 +148,15 @@ func Java_heroes_revival_Main_videoDone(e *C.JNIEnv, _ C.jclass) {
 	Big.Lock()
 	videoEnds = true
 	Big.Unlock()
+}
+
+//export Java_heroes_revival_Main_setSpeed
+func Java_heroes_revival_Main_setSpeed(e *C.JNIEnv, _ C.jclass, speed C.jint) {
+	if speed < 1 {
+		speed = 1
+	}
+	if speed > 2 {
+		speed = 2
+	}
+	speedMultiplier.Store(int32(speed))
 }

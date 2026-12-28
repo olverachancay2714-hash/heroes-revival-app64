@@ -199,7 +199,6 @@ public final class Main extends Activity implements GLSurfaceView.Renderer {
         if(isFinishing()) Server.stop();
         super.onDestroy();
     }
-} 
 private native void setSpeed(int s);
 private boolean speedBtnAdded = false;
 private void addSpeedButton() {
@@ -217,4 +216,5 @@ private void addSpeedButton() {
   p.topMargin = 20;
   p.rightMargin = 20;
   addContentView(b, p);
+}
 }

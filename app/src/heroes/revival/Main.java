@@ -185,7 +185,7 @@ public final class Main extends Activity implements GLSurfaceView.Renderer {
         super.onPause();
     }
     @Override protected void onResume() {
-        super.onResume();
+        super.onResume();addSpeedButton();
         foreground=true;
         if(setup!=null) setup.render();
         if(view!=null) view.onResume();
@@ -199,4 +199,22 @@ public final class Main extends Activity implements GLSurfaceView.Renderer {
         if(isFinishing()) Server.stop();
         super.onDestroy();
     }
+} 
+private native void setSpeed(int s);
+private boolean speedBtnAdded = false;
+private void addSpeedButton() {
+  if (speedBtnAdded) return;
+  speedBtnAdded = true;
+  android.widget.Button b = new android.widget.Button(this);
+  b.setText("1x");
+  b.setOnClickListener(v -> {
+    boolean is2x = b.getText().toString().equals("1x");
+    setSpeed(is2x ? 2 : 1);
+    b.setText(is2x ? "2x" : "1x");
+  });
+  android.widget.FrameLayout.LayoutParams p = new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT);
+  p.gravity = android.view.Gravity.TOP | android.view.Gravity.END;
+  p.topMargin = 20;
+  p.rightMargin = 20;
+  addContentView(b, p);
 }
